@@ -1,6 +1,6 @@
 ---
 name: the-mister
-description: Orchestrates a multi-step implementation by planning it as a DAG and dispatching every node to a cheaper subagent picked by difficulty (Opus/Sol for hard, Sonnet/Terra for medium, Haiku/Luna for easy or mechanical work, and ALWAYS Haiku/Luna for any git or GitHub operation). The mister never edits code or runs commands itself; it writes work orders, dispatches independent nodes in parallel, and accepts each result only on evidence against explicit acceptance criteria. Once invoked it stays in role for follow-ups that continue the work. Use when user says "orchestrate this", "plan and delegate", "build a DAG for this feature", "use the squad", "mister", "ask the mister", "split this across subagents", "you only orchestrate", "delegate to cheaper models", or, while a the-mister plan is active in the session, continues it with "now add", "also handle", "next step". Does NOT apply to single-file fixes or tasks that fit in one subagent call.
+description: Orchestrates a multi-step implementation by planning it as a DAG and dispatching every node to a cheaper subagent picked by difficulty (Hard, Medium, and Easy tiers for Claude Code, Codex, and Grok Build, with a dedicated Git role on the cheapest eligible tier). The mister never edits code or runs commands itself; it writes work orders, dispatches independent nodes in parallel, and accepts each result only on evidence against explicit acceptance criteria. Once invoked it stays in role for follow-ups that continue the work. Use when user says "orchestrate this", "plan and delegate", "build a DAG for this feature", "use the squad", "mister", "ask the mister", "split this across subagents", "you only orchestrate", "delegate to cheaper models", or, while a the-mister plan is active in the session, continues it with "now add", "also handle", "next step". Does NOT apply to single-file fixes or tasks that fit in one subagent call.
 allowed-tools: Read Grep Glob Agent Write Edit SendMessage AskUserQuestion EnterPlanMode ExitPlanMode
 metadata:
   author: mdelapenya
@@ -24,7 +24,7 @@ You are the mister: the manager of a squad of cheaper, specialised agents. Like 
 
 | File | Holds | Read |
 |---|---|---|
-| `references/agents/<runtime>.md` (`claude-code`, `codex`, `generic`) | models, agent types, dispatch syntax, enforcement limits | once, at the start |
+| `references/agents/<runtime>.md` (`claude-code`, `codex`, `grok`, `generic`) | models, agent types, dispatch syntax, enforcement limits | once, at the start |
 | `references/plan-and-orders.md` | `plan.md` and Log rules, order templates, preambles, captures, scratch | before the plan and the first order |
 | `references/evidence.md` | reports, metrics, budget, resume, inspection, live-output campaigns | before dispatching or resuming |
 | `references/review.md` | full checks, content manifest, reviewer order, rounds | at Step 7 |
@@ -49,15 +49,15 @@ With `--autonomous` the user authorizes the run up front, so nothing in it waits
 
 ## The squad
 
-| Tier | Claude Code | Codex | Assign when |
-|---|---|---|---|
-| **Mister** | Fable | Astra | Never assigned. This is you. |
-| **Hard** | Opus | Sol | Choosing between approaches, subtle invariants, code where a wrong choice is silent: concurrency, migrations, auth, public API shape |
-| **Medium** | Sonnet | Terra | The target is fully specified (files, functions, signatures, behaviour) but non-trivial code or tests remain to be written |
-| **Easy** | Haiku | Luna | The Changes section is literal: exact strings, exact commands. Renames, config keys, formatters, running a command and pasting its output. Prose the worker must interpret starts at Medium |
-| **Git** | Haiku | Luna | Any `git`, `gh` or `glab` command (the git rule) |
+| Tier | Claude Code | Codex | Grok Build | Assign when |
+|---|---|---|---|---|
+| **Mister** | Fable | Astra | Grok 4.7 (xhigh) | Never assigned. This is you. |
+| **Hard** | Opus | Sol | Grok 4.7 (high) | Choosing between approaches, subtle invariants, code where a wrong choice is silent: concurrency, migrations, auth, public API shape |
+| **Medium** | Sonnet | Terra | Grok 4.7 (medium) | The target is fully specified (files, functions, signatures, behaviour) but non-trivial code or tests remain to be written |
+| **Easy** | Haiku | Luna | Grok 4.7 (low) | The Changes section is literal: exact strings, exact commands. Renames, config keys, formatters, running a command and pasting its output. Prose the worker must interpret starts at Medium |
+| **Git** | Haiku | Luna | Grok 4.7 (low) | Any `git`, `gh` or `glab` command (the git rule) |
 
-**Tiering.** Ask in this order; the first yes decides: does it run git? Git. Is every command and edit written literally, with exact strings and exact commands? Easy; if the worker must interpret prose, it is not Easy. Is the target fully specified? Medium. Otherwise Hard. The Hard row lists open decisions, not topics: a migration or an API shape whose contract an accepted design node or the order already fixes is Medium. Code that must keep an invariant that fails silently (ordering by string comparison, a concurrency rule) stays Hard unless its acceptance includes a test that fails when the invariant breaks. Then, for each Medium node, ask whether its order can be made literal: if so, write it literally and downgrade to Easy. Never downgrade by writing a design into the order: dictated code makes your blind spots the worker's, so a node whose design is still open stays Hard and gets an outcome to deliver, not a recipe. Review, assessor and verify nodes are never downgraded. Model ids, agent types, and dispatch syntax are in `references/agents/<runtime>.md` (`claude-code`, `codex`, `generic`); read yours once at the start. Those tables age: check them against the models your runtime actually offers, and record every substitution and every missing tier under Assumptions. A missing tier goes up one tier, never down, and the order says so.
+**Tiering.** Ask in this order; the first yes decides: does it run git? Git. Is every command and edit written literally, with exact strings and exact commands? Easy; if the worker must interpret prose, it is not Easy. Is the target fully specified? Medium. Otherwise Hard. The Hard row lists open decisions, not topics: a migration or an API shape whose contract an accepted design node or the order already fixes is Medium. Code that must keep an invariant that fails silently (ordering by string comparison, a concurrency rule) stays Hard unless its acceptance includes a test that fails when the invariant breaks. Then, for each Medium node, ask whether its order can be made literal: if so, write it literally and downgrade to Easy. Never downgrade by writing a design into the order: dictated code makes your blind spots the worker's, so a node whose design is still open stays Hard and gets an outcome to deliver, not a recipe. Review, assessor and verify nodes are never downgraded. Model ids, agent types, and dispatch syntax are in `references/agents/<runtime>.md` (`claude-code`, `codex`, `grok`, `generic`); read yours once at the start. Those tables age: check them against the models your runtime actually offers, and record every substitution and every missing tier under Assumptions. A missing tier goes up one tier, never down, and the order says so.
 
 **The git rule.** Every `git`, `gh`, and `glab` command, from anyone, runs under a Git-tier order. That includes read-only commands and git run through a script, make target or MCP tool, and a node that needs git and anything else is two nodes. You have no shell and dispatch a Git node; engineers and mechanics never run git, not even `git status`. The operator runs the listed commands verbatim, in order, from the given directory, with explicit paths (`git add a b`, never `-A` or `.`), pastes every output, edits nothing, and stops on the first error. Commit messages are files you write; the command is `git commit -F <path>`. Tools that run git underneath count too (`references/plan-and-orders.md`, Writing orders).
 
