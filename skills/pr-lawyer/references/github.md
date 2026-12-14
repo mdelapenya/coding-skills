@@ -44,6 +44,28 @@ gh api repos/<org>/<repo>/issues/<number>/comments \
   --field body="<reply>"
 ```
 
+## File the follow-up issue for deferred comments
+
+Where `<org>/<repo>` is the `--issue-repo` value, or the PR's own repository by default.
+
+```bash
+gh api repos/<org>/<repo>/issues \
+  --method POST \
+  --field title="<title>" \
+  --field body="<body>" \
+  --jq '.html_url'
+```
+
+The printed `html_url` is the link the Defer replies use.
+
+## Append to an existing follow-up issue
+
+```bash
+gh api repos/<org>/<repo>/issues/<issue-number>/comments \
+  --method POST \
+  --field body="<new entries>"
+```
+
 ## Resolve a comment thread (mark as resolved)
 
 GitHub does not support resolving individual comments via the API directly. Threads are resolved through the web UI or when a review is submitted. After pushing fixes, the reviewer typically resolves their own threads.

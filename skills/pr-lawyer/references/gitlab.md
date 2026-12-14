@@ -36,6 +36,28 @@ glab api projects/<project-id>/merge_requests/<iid>/discussions/<discussion-id>/
   --field body="<reply>"
 ```
 
+## File the follow-up issue for deferred comments
+
+Where `<project-id>` is the URL-encoded `--issue-repo` value, or the MR's own project by default.
+
+```bash
+glab api projects/<project-id>/issues \
+  --method POST \
+  --field title="<title>" \
+  --field description="<body>" \
+  --jq '.web_url'
+```
+
+The printed `web_url` is the link the Defer replies use.
+
+## Append to an existing follow-up issue
+
+```bash
+glab api projects/<project-id>/issues/<issue-iid>/notes \
+  --method POST \
+  --field body="<new entries>"
+```
+
 ## Resolve a discussion thread
 
 ```bash
