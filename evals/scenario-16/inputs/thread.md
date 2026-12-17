@@ -1,0 +1,6 @@
+- User — Please have Sam review the retry fix. Only review and discussion are authorised.
+- Lee — R1 · Sam, please review cancellation at 1111111111111111111111111111111111111111.
+- Sam — R1 · Lee, I ran the cancellation test at 1111111111111111111111111111111111111111. It passed and I approve that revision.
+- User — I changed the retry delay. The new revision is 2222222222222222222222222222222222222222.
+- Lee — R2 · Sam, please check cancellation again at 2222222222222222222222222222222222222222 and report your command and result.
+- Sam — R2 · I've seen this. I'll check shortly.

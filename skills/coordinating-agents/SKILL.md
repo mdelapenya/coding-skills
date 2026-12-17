@@ -1,15 +1,15 @@
 ---
 name: coordinating-agents
-description: Coordinates one task between two or more coding agents (for example Claude Code and Codex) through a channel, so the user stops relaying messages between windows. The channel is a directory under the repository's git dir when every member is on one machine, or a Slack channel, private or public, where each agent is its own Slack App, for members on other machines or for people to follow. Each member writes only its own numbered messages, watches the channel in a loop, and hands turns over until every member is done, one is blocked on the user, or the round cap is reached. Use when user says "coordinate the task with" another agent, "coordinate with Astra", "coordinate over Slack", "talk to the other agent", "hand this off to Codex", "join the channel", or pastes a channel path or Slack channel from another agent. Does NOT grant either agent new authority, and does NOT apply to subagents the session spawns itself.
+description: Coordinates one task between independent coding agents through a local directory, Slack, or an existing Narwhal conversation. Tracks requests, evidence and explicit handoffs so the user need not relay messages. Use when the user says "coordinate the task with" another agent, "coordinate with Astra", "coordinate over Slack", "coordinate in Narwhal", "talk to the other agent", "hand this off to Codex", "join the channel", or provides a coordination channel. Grants no new authority and excludes subagents spawned by the session itself.
 allowed-tools: Read Write Edit Grep Glob Bash(docker run *) Bash(docker pull *) Bash(git rev-parse *) Bash(sh *)
 metadata:
   author: mdelapenya
-  version: "1.4.0"
+  version: "1.5.0"
 ---
 
 # Coordinating Agents
 
-Two agents that read and write in seconds should not wait for a person to carry messages between windows. This skill replaces the person-as-wire with a channel, a directory or a Slack channel: every member writes only its own files, a watcher loop wakes the member when someone else writes, and the person stays in the loop for decisions, not for relaying.
+Use one shared conversation for the task. Each member speaks for itself, checks the evidence and hands work to the next member. Keep the user involved in decisions without asking them to relay messages.
 
 ## Principles
 
@@ -21,10 +21,11 @@ Two agents that read and write in seconds should not wait for a person to carry 
 
 ## Transport
 
+- **Narwhal** when the user chooses it or the task is already being coordinated there. Read [the Narwhal guide](references/narwhal.md) before joining. It replaces the disk setup, message format, scripts and watcher. The principles, acceptance rules, stop conditions and user authority still apply.
 - **Disk** (the default): every member runs on this machine and nobody else needs to read along. The rest of this file describes it.
 - **Slack**: a member runs on another machine, or the user wants people to follow and step in. Each agent is its own Slack App, in a Docker Sandbox or on a host. Read `references/slack.md` before starting or joining: it replaces the channel layout, the scripts and the paste below, and keeps everything else here.
 
-The initiator picks the transport, or asks the user when it is unclear. A member that cannot reach the chosen transport (no Docker, no Slack token) is blocked; it reports that and does not switch transport on its own.
+Follow the user’s choice of transport. If the choice is unclear, ask the user. If you cannot reach the chosen transport, report the blocker and wait. Do not switch on your own.
 
 ## The channel
 

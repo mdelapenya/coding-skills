@@ -7,7 +7,7 @@ Reusable AI agent skills for software development workflows.
 | Skill | Purpose | Trigger phrases |
 |---|---|---|
 | **ci-detective** | Investigate CI failures by cross-referencing against other recent runs to determine if failures are pre-existing or introduced by the PR | "investigate CI failure", "is this test flaky", "why is this test failing", "ci detective" |
-| **coordinating-agents** | Coordinate one task between two or more agents (e.g. Claude Code and Codex) through a file channel under `.git` on one machine, or a Slack channel where each agent is its own Slack App (in a Docker Sandbox or on a host) across machines: single-writer numbered messages, a watcher loop, and terminal markers, so the user stops relaying between windows | "coordinate the task with <name>", "coordinate with Astra", "coordinate over Slack", "hand this off to Codex" |
+| **coordinating-agents** | Coordinate a task between independent agents through a directory under `.git`, Slack, or an existing Narwhal conversation. Track requests and review evidence without asking the user to relay messages. | "coordinate the task with <name>", "coordinate with Astra", "coordinate over Slack", "coordinate in Narwhal", "hand this off to Codex" |
 | **pr-lawyer** | Address PR review comments by fixing valid feedback, challenging debatable ones with a reasoned argument, or deferring valid findings that do not belong in the PR to one follow-up issue | "address PR comments", "respond to review", "challenge this comment", "fight back on review", "pr lawyer" |
 | **pr-nurse** | Monitor CI builds and merge conflicts for a PR, diagnose failures, merge main, and push fixes | "nurse this PR", "check CI", "fix the build", "why is CI failing", "resolve conflicts" |
 | **pr-reviewer** | Adversarial review pinned to an exact PR revision: one self-challenging reviewer by default, three independent reviewers and an assessor for consequential changes (or `--staged`), a full first review, and follow-ups scoped to the delta since the last reviewed head (`--since` selects a baseline; `--full` repeats the full review) | "review this PR", "adversarial review", "deep PR review", "audit this pull request", "pr reviewer" |
@@ -145,6 +145,8 @@ coding-skills/
 │   ├── coordinating-agents/
 │   │   ├── SKILL.md
 │   │   ├── references/
+│   │   │   ├── narwhal.md           # Peer handoffs in an existing conversation
+│   │   │   ├── slack.md             # Slack transport
 │   │   │   └── hosts.md             # Windows hosts and tested platforms
 │   │   └── scripts/                 # post, watch, ack, lock (POSIX sh, run in busybox via Docker)
 │   ├── pr-lawyer/
